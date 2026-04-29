@@ -7,6 +7,8 @@ from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 from factor_analyzer.factor_analyzer import calculate_kmo, calculate_bartlett_sphericity
 import scikit_posthocs as sp
+import matplotlib as mpl
+mpl.rcParams['axes.unicode_minus'] = True
 
 # =========================================================
 # ETAP 1 — Wczytanie danych (nagłówki wielopoziomowe)
@@ -244,36 +246,94 @@ plt.tight_layout()
 #plt.show()
 '''
 
-# ETAP 5.1.1 — Scree plot + cumulative explained variance
+# ETAP 5.1.1 — Scree plot + cumulative explained variance (VERSION A)
 
 explained = pca.explained_variance_ratio_
 cumulative = np.cumsum(explained)
 
 components = np.arange(1, len(explained) + 1)
 
-plt.figure(figsize=(4, 2.5))  # około połowa poprzedniego rozmiaru
+plt.figure(figsize=(5.2, 3.4))
 
-# wykres słupkowy (pojedyncza wariancja)
-plt.bar(components, explained, alpha=0.6, label="Explained variance")
+plt.bar(
+    components,
+    explained,
+    alpha=0.6,
+    label="Explained variance"
+)
 
-# linia skumulowana
-plt.plot(components, cumulative, marker='o', label="Cumulative explained variance")
+plt.plot(
+    components,
+    cumulative,
+    marker='o',
+    label="Cumulative explained variance"
+)
 
 plt.xlabel("Component", fontsize=10)
 plt.ylabel("Explained variance", fontsize=10)
 
 plt.xticks(fontsize=10)
 plt.yticks(fontsize=10)
-#plt.legend(fontsize=10)
-plt.legend(loc="upper left", fontsize=10)
+
+plt.legend(
+    loc="upper center",
+    bbox_to_anchor=(0.5, 1.22),
+    ncol=2,
+    fontsize=9,
+    frameon=False
+)
+
 plt.grid(True, linestyle='--', alpha=0.5)
 
 plt.tight_layout()
 
-# zapis do pliku JPG, 300 dpi
-plt.savefig("figure_1_scree_plot.jpg", format="jpg", dpi=300, bbox_inches="tight")
-
+plt.savefig("figure_1_scree_plot_vA.jpg", dpi=300, bbox_inches="tight")
 plt.show()
+
+'''
+# ETAP 5.1.1 — Scree plot + cumulative explained variance (VERSION B)
+
+explained = pca.explained_variance_ratio_
+cumulative = np.cumsum(explained)
+
+components = np.arange(1, len(explained) + 1)
+
+plt.figure(figsize=(6.0, 3.0))
+
+plt.bar(
+    components,
+    explained,
+    alpha=0.6,
+    label="Explained variance"
+)
+
+plt.plot(
+    components,
+    cumulative,
+    marker='o',
+    label="Cumulative explained variance"
+)
+
+plt.xlabel("Component", fontsize=10)
+plt.ylabel("Explained variance", fontsize=10)
+
+plt.xticks(fontsize=10)
+plt.yticks(fontsize=10)
+
+plt.legend(
+    loc="center left",
+    bbox_to_anchor=(0.95, 0.5),
+    fontsize=9,
+    frameon=False
+)
+
+plt.grid(True, linestyle='--', alpha=0.5)
+
+plt.tight_layout()
+
+plt.savefig("figure_1_scree_plot_vB.jpg", dpi=300, bbox_inches="tight")
+plt.show()
+'''
 
 '''
 # =========================================================
@@ -351,12 +411,19 @@ if "Free time" in heatmap_data.index:
 
 plt.figure(figsize=(4.8, 6.5))
 
+annot_labels = heatmap_data.copy()
+
+for col in annot_labels.columns:
+    annot_labels[col] = annot_labels[col].map(
+        lambda x: f"{x:.2f}".replace("-", "−") if pd.notnull(x) else ""
+    )
+
 sns.heatmap(
     heatmap_data,
     cmap="coolwarm",
     center=0,
-    annot=True,
-    fmt=".2f",
+    annot=annot_labels,
+    fmt="",
     cbar_kws={"label": "Loading"}
 )
 
@@ -662,6 +729,9 @@ plt.show()
 # ETAP 8.3 — CLUSTER PROFILING HEATMAP
 # =========================================================
 
+import matplotlib as mpl
+mpl.rcParams['axes.unicode_minus'] = True
+
 plt.figure(figsize=(5.2, 6.2))
 
 sns.heatmap(
@@ -676,7 +746,6 @@ plt.ylabel("Variable", fontsize=10)
 plt.xticks(fontsize=10, rotation=0)
 plt.yticks(fontsize=10, rotation=0)
 
-# bez tytułu
 plt.tight_layout()
 plt.savefig("figure_4_cluster_profiles.jpg", format="jpg", dpi=300, bbox_inches="tight")
 plt.show()
