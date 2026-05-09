@@ -68,6 +68,134 @@ X_clean = X_clean.sub(mean, axis=0)
 X_clean = X_clean.div(std.replace(0, 1), axis=0)
 X_clean = X_clean.fillna(0)
 
+
+# =========================================================
+# ETAP 4.0 — RELIABILITY ANALYSIS (CRONBACH ALPHA)
+# =========================================================
+
+print("\n=== RELIABILITY ANALYSIS ===")
+
+# ---------------------------------------------------------
+# FUNCTION
+# ---------------------------------------------------------
+
+def cronbach_alpha(df_subset):
+
+    df_subset = df_subset.dropna(axis=1)
+
+    item_variances = df_subset.var(axis=0, ddof=1)
+
+    total_score = df_subset.sum(axis=1)
+
+    total_variance = total_score.var(ddof=1)
+
+    n_items = df_subset.shape[1]
+
+    alpha = (
+
+        n_items / (n_items - 1)
+
+    ) * (
+
+        1 - item_variances.sum() / total_variance
+
+    )
+
+    return alpha
+
+# ---------------------------------------------------------
+# SCALE DEFINITIONS
+# ---------------------------------------------------------
+
+scales = {
+
+    "Benefits": [
+
+        col for col in X_pca_input.columns
+
+        if "korzyści wynikające" in col
+    ],
+
+    "Barriers": [
+
+        col for col in X_pca_input.columns
+
+        if "przeszkody dla rozwoju" in col
+    ],
+
+    "Implementation Challenges": [
+
+        col for col in X_pca_input.columns
+
+        if "koszty i wyzwania" in col
+    ],
+
+    "Infrastructure Readiness": [
+
+        col for col in X_pca_input.columns
+
+        if "wymagania dotyczące infrastruktury" in col
+    ]
+}
+
+# ---------------------------------------------------------
+# CALCULATE
+# ---------------------------------------------------------
+
+alpha_results = []
+
+for scale_name, cols in scales.items():
+
+    subset = X_pca_input[cols].copy()
+
+    subset = subset.apply(
+        pd.to_numeric,
+        errors="coerce"
+    )
+
+    subset = subset.fillna(
+        subset.mean()
+    )
+
+    alpha = cronbach_alpha(subset)
+
+    alpha_results.append({
+
+        "Scale": scale_name,
+
+        "Cronbach_alpha": round(alpha, 4),
+
+        "Items": len(cols)
+    })
+
+# ---------------------------------------------------------
+# RESULTS
+# ---------------------------------------------------------
+
+alpha_df = pd.DataFrame(
+    alpha_results
+)
+
+print("\nCronbach alpha results:")
+print(alpha_df)
+
+# ---------------------------------------------------------
+# SAVE
+# ---------------------------------------------------------
+
+alpha_df.to_csv(
+
+    "cronbach_alpha_results.csv",
+
+    index=False,
+
+    encoding="utf-8"
+)
+
+print(
+    "\nSaved: cronbach_alpha_results.csv"
+)
+
 # =========================================================
 # ETAP 4.1 — KMO + Bartlett (sprawdzenie zasadności PCA)
 # =========================================================
