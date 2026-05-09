@@ -788,5 +788,147 @@ profile_cat("zmienne metryczkowe_rynek").plot(kind="bar", figsize=(10,5))
 plt.title("Struktura rynku w klastrach")
 plt.show()
 
+# w celu integracji z fuzzy
 
+# =========================================================
+# ETAP X — SAVE PCA RESULTS FOR FUZZY INTEGRATION
+# =========================================================
+
+print("\nSaving PCA integration files...")
+
+# ---------------------------------------------------------
+# PCA LOADINGS
+# ---------------------------------------------------------
+
+loadings.to_csv(
+    "pca_loadings.csv",
+    encoding="utf-8"
+)
+
+print("Saved: pca_loadings.csv")
+
+# ---------------------------------------------------------
+# PCA SCORES (RESPONDENTS IN LATENT SPACE)
+# ---------------------------------------------------------
+
+pca_scores = pd.DataFrame(
+
+    X_pca[:, :3],
+
+    columns=[
+        "PC1",
+        "PC2",
+        "PC3"
+    ]
+)
+
+pca_scores.to_csv(
+
+    "pca_scores.csv",
+
+    index=False,
+
+    encoding="utf-8"
+)
+
+print("Saved: pca_scores.csv")
+
+# ---------------------------------------------------------
+# CLUSTER PROFILES
+# ---------------------------------------------------------
+
+cluster_diff.to_csv(
+
+    "cluster_profiles.csv",
+
+    encoding="utf-8"
+)
+
+print("Saved: cluster_profiles.csv")
+
+# ---------------------------------------------------------
+# PCA SUMMARY
+# ---------------------------------------------------------
+
+pca_summary.to_csv(
+
+    "pca_summary.csv",
+
+    index=False,
+
+    encoding="utf-8"
+)
+
+print("Saved: pca_summary.csv")
+
+# ---------------------------------------------------------
+# SEMANTIC BRIDGE TABLE
+# IMPORTANT:
+# EDIT MANUALLY LATER
+# ---------------------------------------------------------
+
+semantic_bridge = {
+
+    "autonomous_operation":
+        "korzyści wynikające z użytkowania pojazdów autonomicznych_autonomiczna jazda",
+
+    "operational_efficiency":
+        "korzyści wynikające z użytkowania pojazdów autonomicznych_efektywność operacyjna",
+
+    "traffic_efficiency":
+        "korzyści wynikające z użytkowania pojazdów autonomicznych_poprawa płynności ruchu",
+
+    "implementation_cost":
+        "koszty i wyzwania związane z wprowadzaniem pojazdów autonomicznych_koszt wdrożenia",
+
+    "investment_requirements":
+        "koszty i wyzwania związane z wprowadzaniem pojazdów autonomicznych_inwestycje",
+
+    "fuel_consumption":
+        "korzyści wynikające z użytkowania pojazdów autonomicznych_zmniejszenie zużycie energii (w tym paliw)",
+
+    "social_acceptance":
+        "przeszkody dla rozwoju cav w ciągu najbliższych 10 lat_akceptacja społeczna",
+
+    "technological_maturity":
+        "przeszkody dla rozwoju cav w ciągu najbliższych 10 lat_niedojrzałość technologii",
+
+    "regulatory_procedures":
+        "przeszkody dla rozwoju cav w ciągu najbliższych 10 lat_regulacje prawne",
+
+    "research_support":
+        "koszty i wyzwania związane z wprowadzaniem pojazdów autonomicznych_wsparcie badawcze",
+
+    "training_requirements":
+        "koszty i wyzwania związane z wprowadzaniem pojazdów autonomicznych_szkolenia",
+
+    "supporting_infrastructure":
+        "przeszkody dla rozwoju cav w ciągu najbliższych 10 lat_infrastruktura"
+}
+
+bridge_df = pd.DataFrame.from_dict(
+
+    semantic_bridge,
+
+    orient="index",
+
+    columns=["survey_variable"]
+)
+
+bridge_df.index.name = "semantic_construct"
+
+bridge_df.to_csv(
+
+    "semantic_bridge.csv",
+
+    encoding="utf-8"
+)
+
+print("Saved: semantic_bridge.csv")
+
+# =========================================================
+# END
+# =========================================================
+
+print("\nPCA integration export completed.")
 
