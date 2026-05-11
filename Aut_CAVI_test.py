@@ -10,6 +10,8 @@ import scikit_posthocs as sp
 import matplotlib as mpl
 mpl.rcParams['axes.unicode_minus'] = True
 
+# wywołanie python Aut_CAVI_test.py                                                       
+
 # =========================================================
 # ETAP 1 — Wczytanie danych (nagłówki wielopoziomowe)
 # =========================================================
